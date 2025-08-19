@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceWala - Your Service Marketplace</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .auth-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            position: relative;
+            margin: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .auth-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .form-toggle {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            padding: 4px;
+            position: relative;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 12px 20px;
+            text-align: center;
+            border: none;
+            background: transparent;
+            color: #666;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            z-index: 2;
+            position: relative;
+        }
+
+        .toggle-btn.active {
+            color: white;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: calc(50% - 4px);
+            height: calc(100% - 8px);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+            z-index: 1;
+        }
+
+        .toggle-slider.signup {
+            transform: translateX(100%);
+        }
+
+        .form-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form {
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .form.hidden {
+            transform: translateX(30px);
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fafbfc;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.8rem;
+            margin-top: 5px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .error-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .form-group.error input, .form-group.error select {
+            border-color: #e74c3c;
+            background-color: #fef2f2;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .loading {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .loading::after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .forgot-password {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .forgot-password a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .forgot-password a:hover {
+            color: #764ba2;
+        }
+
+        .social-login {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .social-divider {
+            position: relative;
+            margin: 20px 0;
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .social-divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e1e5e9;
+            z-index: 1;
+        }
+
+        .social-divider span {
+            background: white;
+            padding: 0 15px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .social-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .social-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .social-btn:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .google-btn {
+            color: #db4437;
+        }
+
+        .facebook-btn {
+            color: #4267B2;
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+            
+            .logo h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #00b894, #00a085);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s ease;
+        }
+
+        .success-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="logo">
+            <h1>ServiceWala</h1>
+            <p>Your trusted service marketplace</p>
+        </div>
+
+        <div class="form-toggle">
+            <button class="toggle-btn active" onclick="switchForm('login')">Login</button>
+            <button class="toggle-btn" onclick="switchForm('signup')">Sign Up</button>
+            <div class="toggle-slider" id="toggleSlider"></div>
+        </div>
+
+        <div id="successMessage" class="success-message">
+            <span id="successText"></span>
+        </div>
+
+        <div class="form-container">
+            <!-- Login Form -->
+            <form id="loginForm" class="form">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" name="email" required>
+                    <div class="error-message" id="loginEmailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" name="password" required>
+                    <div class="error-message" id="loginPasswordError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginUserType">Login As</label>
+                    <select id="loginUserType" name="userType" required>
+                        <option value="">Select user type</option>
+                        <option value="customer">Customer</option>
+                        <option value="provider">Service Provider</option>
+                    </select>
+                    <div class="error-message" id="loginUserTypeError"></div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="loginBtn">
+                    Sign In to ServiceWala
+                </button>
+
+                <div class="forgot-password">
+                    <a href="#" onclick="handleForgotPassword()">Forgot your password?</a>
+                </div>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="signupForm" class="form hidden">
+                <div class="form-group">
+                    <label for="signupName">Full Name</label>
+                    <input type="text" id="signupName" name="name" required>
+                    <div class="error-message" id="signupNameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupEmail">Email Address</label>
+                    <input type="email" id="signupEmail" name="email" required>
+                    <div class="error-message" id="signupEmailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupPhone">Phone Number</label>
+                    <input type="tel" id="signupPhone" name="phone" required>
+                    <div class="error-message" id="signupPhoneError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupPassword">Password</label>
+                    <input type="password" id="signupPassword" name="password" required>
+                    <div class="error-message" id="signupPasswordError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupConfirmPassword">Confirm Password</label>
+                    <input type="password" id="signupConfirmPassword" name="confirmPassword" required>
+                    <div class="error-message" id="signupConfirmPasswordError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupUserType">Register As</label>
+                    <select id="signupUserType" name="userType" required>
+                        <option value="">Select user type</option>
+                        <option value="customer">Customer</option>
+                        <option value="provider">Service Provider</option>
+                    </select>
+                    <div class="error-message" id="signupUserTypeError"></div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="signupBtn">
+                    Create ServiceWala Account
+                </button>
+            </form>
+        </div>
+
+        <div class="social-login">
+            <div class="social-divider">
+                <span>Or continue with</span>
+            </div>
+            <div class="social-buttons">
+                <button class="social-btn google-btn" onclick="handleSocialLogin('google')">
+                    Google
+                </button>
+                <button class="social-btn facebook-btn" onclick="handleSocialLogin('facebook')">
+                    Facebook
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentForm = 'login';
+
+        // Sample user data for demo
+        const users = [
+            { email: 'customer@test.com', password: 'password123', type: 'customer', name: 'John Customer' },
+            { email: 'provider@test.com', password: 'password123', type: 'provider', name: 'Jane Provider' }
+        ];
+
+        function switchForm(formType) {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const toggleSlider = document.getElementById('toggleSlider');
+            const toggleBtns = document.querySelectorAll('.toggle-btn');
+            
+            // Update active button
+            toggleBtns.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Hide current form and show target form
+            if (formType === 'login') {
+                signupForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                toggleSlider.classList.remove('signup');
+            } else {
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                toggleSlider.classList.add('signup');
+            }
+            
+            currentForm = formType;
+            clearErrors();
+            hideSuccessMessage();
+        }
+
+        function validateEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        function validatePhone(phone) {
+            const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
+            return phoneRegex.test(phone.replace(/\s/g, ''));
+        }
+
+        function validatePassword(password) {
+            return password.length >= 6;
+        }
+
+        function showError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            const errorElement = document.getElementById(fieldId + 'Error');
+            const formGroup = field.closest('.form-group');
+            
+            formGroup.classList.add('error');
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+        }
+
+        function clearError(fieldId) {
+            const field = document.getElementById(fieldId);
+            const errorElement = document.getElementById(fieldId + 'Error');
+            const formGroup = field.closest('.form-group');
+            
+            formGroup.classList.remove('error');
+            errorElement.classList.remove('show');
+        }
+
+        function clearErrors() {
+            const errorMessages = document.querySelectorAll('.error-message');
+            const formGroups = document.querySelectorAll('.form-group');
+            
+            errorMessages.forEach(error => error.classList.remove('show'));
+            formGroups.forEach(group => group.classList.remove('error'));
+        }
+
+        function showSuccess(message) {
+            const successElement = document.getElementById('successMessage');
+            const successText = document.getElementById('successText');
+            
+            successText.textContent = message;
+            successElement.classList.add('show');
+        }
+
+        function hideSuccessMessage() {
+            const successElement = document.getElementById('successMessage');
+            successElement.classList.remove('show');
+        }
+
+        function setLoading(buttonId, isLoading) {
+            const button = document.getElementById(buttonId);
+            if (isLoading) {
+                button.classList.add('loading');
+                button.disabled = true;
+            } else {
+                button.classList.remove('loading');
+                button.disabled = false;
+            }
+        }
+
+        function redirectToDashboard(userType) {
+            // Show success message first
+            const dashboardType = userType === 'provider' ? 'Service Provider' : 'Customer';
+            showSuccess(`Welcome! Redirecting to ${dashboardType} Dashboard...`);
+            
+            // Simulate redirect after 2 seconds
+            setTimeout(() => {
+                if (userType === 'provider') {
+                    alert('Redirecting to Service Provider Dashboard...\n\nDemo: You would see:\n- Service management\n- Booking requests\n- Earnings dashboard\n- Customer reviews');
+                } else {
+                    alert('Redirecting to Customer Dashboard...\n\nDemo: You would see:\n- Available services\n- Booking history\n- Service providers\n- Support center');
+                }
+            }, 2000);
+        }
+
+        // Login form validation and submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            clearErrors();
+            
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const userType = document.getElementById('loginUserType').value;
+            
+            let isValid = true;
+            
+            // Validate email
+            if (!email) {
+                showError('loginEmail', 'Email is required');
+                isValid = false;
+            } else if (!validateEmail(email)) {
+                showError('loginEmail', 'Please enter a valid email address');
+                isValid = false;
+            }
+            
+            // Validate password
+            if (!password) {
+                showError('loginPassword', 'Password is required');
+                isValid = false;
+            }
+            
+            // Validate user type
+            if (!userType) {
+                showError('loginUserType', 'Please select user type');
+                isValid = false;
+            }
+            
+            if (isValid) {
+                setLoading('loginBtn', true);
+                
+                // Simulate API call
+                setTimeout(() => {
+                    setLoading('loginBtn', false);
+                    
+                    // Check credentials (demo)
+                    const user = users.find(u => u.email === email && u.password === password && u.type === userType);
+                    
+                    if (user) {
+                        redirectToDashboard(userType);
+                    } else {
+                        showError('loginPassword', 'Invalid credentials or user type');
+                    }
+                }, 1500);
+            }
+        });
+
+        // Signup form validation and submission
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            clearErrors();
+            
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const phone = document.getElementById('signupPhone').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+            const userType = document.getElementById('signupUserType').value;
+            
+            let isValid = true;
+            
+            // Validate name
+            if (!name) {
+                showError('signupName', 'Full name is required');
+                isValid = false;
+            } else if (name.length < 2) {
+                showError('signupName', 'Name must be at least 2 characters');
+                isValid = false;
+            }
+            
+            // Validate email
+            if (!email) {
+                showError('signupEmail', 'Email is required');
+                isValid = false;
+            } else if (!validateEmail(email)) {
+                showError('signupEmail', 'Please enter a valid email address');
+                isValid = false;
+            } else if (users.some(u => u.email === email)) {
+                showError('signupEmail', 'Email already exists');
+                isValid = false;
+            }
+            
+            // Validate phone
+            if (!phone) {
+                showError('signupPhone', 'Phone number is required');
+                isValid = false;
+            } else if (!validatePhone(phone)) {
+                showError('signupPhone', 'Please enter a valid phone number');
+                isValid = false;
+            }
+            
+            // Validate password
+            if (!password) {
+                showError('signupPassword', 'Password is required');
+                isValid = false;
+            } else if (!validatePassword(password)) {
+                showError('signupPassword', 'Password must be at least 6 characters');
+                isValid = false;
+            }
+            
+            // Validate confirm password
+            if (!confirmPassword) {
+                showError('signupConfirmPassword', 'Please confirm your password');
+                isValid = false;
+            } else if (password !== confirmPassword) {
+                showError('signupConfirmPassword', 'Passwords do not match');
+                isValid = false;
+            }
+            
+            // Validate user type
+            if (!userType) {
+                showError('signupUserType', 'Please select user type');
+                isValid = false;
+            }
+            
+            if (isValid) {
+                setLoading('signupBtn', true);
+                
+                // Simulate API call
+                setTimeout(() => {
+                    setLoading('signupBtn', false);
+                    
+                    // Add user to demo data
+                    users.push({ email, password, type: userType, name });
+                    
+                    showSuccess('Account created successfully! Please login to continue.');
+                    
+                    // Reset form and switch to login
+                    document.getElementById('signupForm').reset();
+                    setTimeout(() => {
+                        switchForm('login');
+                        document.getElementById('loginEmail').value = email;
+                    }, 2000);
+                }, 1500);
+            }
+        });
+
+        // Real-time validation
+        document.addEventListener('input', function(e) {
+            if (e.target.matches('input, select')) {
+                const fieldId = e.target.id;
+                clearError(fieldId);
+            }
+        });
+
+        function handleForgotPassword() {
+            alert('Forgot Password Demo:\n\nIn a real application, this would:\n1. Ask for your email\n2. Send a reset link\n3. Allow password reset\n\nFor demo: Use customer@test.com or provider@test.com with password: password123');
+        }
+
+        function handleSocialLogin(provider) {
+            alert(`${provider.charAt(0).toUpperCase() + provider.slice(1)} Login Demo:\n\nIn a real application, this would:\n1. Open ${provider} OAuth popup\n2. Handle authentication\n3. Create/login user\n4. Redirect to appropriate dashboard`);
+        }
+
+        // Add some interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add floating animation to container
+            const container = document.querySelector('.auth-container');
+            setInterval(() => {
+                container.style.transform = `translateY(${Math.sin(Date.now() / 3000) * 3}px)`;
+            }, 50);
+        });
+    </script>
+</body>
+</html>

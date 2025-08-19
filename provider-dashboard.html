@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoltGo Provider Dashboard - Electrician Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-yellow: #FFD700;
+            --electric-blue: #1E3A8A;
+            --bright-yellow: #FFF200;
+            --dark-blue: #0F172A;
+            --light-blue: #3B82F6;
+            --white: #FFFFFF;
+            --gray-light: #F8FAFC;
+            --gray-medium: #E2E8F0;
+            --gray-dark: #64748B;
+            --success-green: #10B981;
+            --warning-orange: #F59E0B;
+            --danger-red: #EF4444;
+            --info-cyan: #06B6D4;
+            --purple: #8B5CF6;
+            --gradient-primary: linear-gradient(135deg, var(--electric-blue), var(--light-blue));
+            --gradient-secondary: linear-gradient(135deg, var(--primary-yellow), var(--bright-yellow));
+            --gradient-success: linear-gradient(135deg, #10B981, #059669);
+            --gradient-warning: linear-gradient(135deg, #F59E0B, #D97706);
+            --gradient-danger: linear-gradient(135deg, #EF4444, #DC2626);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%);
+            color: var(--dark-blue);
+            overflow-x: hidden;
+        }
+
+        /* Loading Animation */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-content {
+            text-align: center;
+            color: var(--white);
+        }
+
+        .loader-bolt {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: electricPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes electricPulse {
+            0%, 100% { 
+                transform: scale(1); 
+                filter: drop-shadow(0 0 10px var(--primary-yellow));
+            }
+            50% { 
+                transform: scale(1.2); 
+                filter: drop-shadow(0 0 30px var(--bright-yellow));
+            }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--gradient-primary);
+            padding: 2rem 0;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-280px);
+        }
+
+        .sidebar-header {
+            padding: 0 2rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo {
+            color: var(--primary-yellow);
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .logo i {
+            animation: logoSpin 3s linear infinite;
+        }
+
+        @keyframes logoSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .provider-info {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 2rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .provider-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--gradient-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            color: var(--dark-blue);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .provider-avatar::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: avatarShine 3s linear infinite;
+        }
+
+        @keyframes avatarShine {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .provider-name {
+            color: var(--white);
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .provider-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--gradient-success);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--white);
+            animation: statusPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 2rem 0;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 2rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 100%;
+            background: rgba(255, 215, 0, 0.2);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::before,
+        .nav-link.active::before {
+            width: 100%;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--white);
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .nav-link i {
+            font-size: 1.2rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        /* Header */
+        .header {
+            background: var(--white);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .toggle-sidebar {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--dark-blue);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-sidebar:hover {
+            background: var(--gray-light);
+            transform: rotate(180deg);
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--dark-blue);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .notification-btn {
+            position: relative;
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: var(--gray-dark);
+            cursor: pointer;
+            padding: 0.75rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .notification-btn:hover {
+            background: var(--gray-light);
+            color: var(--electric-blue);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 18px;
+            height: 18px;
+            background: var(--danger-red);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* Dashboard Content */
+        .dashboard-content {
+            padding: 2rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .stat-card.earnings::before { background: var(--gradient-success); }
+        .stat-card.jobs::before { background: var(--gradient-warning); }
+        .stat-card.rating::before { background: var(--gradient-danger); }
+        .stat-card.hours::before { background: var(--gradient-primary); }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--white);
+            background: var(--gradient-primary);
+        }
+
+        .stat-card.earnings .stat-icon { background: var(--gradient-success); }
+        .stat-card.jobs .stat-icon { background: var(--gradient-warning); }
+        .stat-card.rating .stat-icon { background: var(--gradient-danger); }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--dark-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--gray-dark);
+            font-size: 1rem;
+        }
+
+        .stat-change {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .stat-change.positive {
+            color: var(--success-green);
+        }
+
+        .stat-change.negative {
+            color: var(--danger-red);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--dark-blue);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title i {
+            color: var(--primary-yellow);
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .action-btn {
+            background: var(--gradient-primary);
+            color: var(--white);
+            border: none;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .action-btn:hover::before {
+            left: 100%;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(30, 58, 138, 0.3);
+        }
+
+        .action-btn.secondary {
+            background: var(--gradient-secondary);
+            color: var(--dark-blue);
+        }
+
+        .action-btn.success {
+            background: var(--gradient-success);
+        }
+
+        .action-btn.warning {
+            background: var(--gradient-warning);
+        }
+
+        .action-btn i {
+            font-size: 2rem;
+        }
+
+        /* Recent Jobs */
+        .recent-jobs {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .jobs-list {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .job-card {
+            background: var(--gray-light);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--electric-blue);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .job-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .job-card.urgent {
+            border-left-color: var(--danger-red);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .job-card.completed {
+            border-left-color: var(--success-green);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .job-title {
+            font-weight: bold;
+            color: var(--dark-blue);
+            font-size: 1.1rem;
+        }
+
+        .job-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .job-status.pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning-orange);
+        }
+
+        .job-status.urgent {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger-red);
+            animation: urgentBlink 2s ease-in-out infinite;
+        }
+
+        .job-status.completed {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success-green);
+        }
+
+        @keyframes urgentBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .job-details {
+            color: var(--gray-dark);
+            margin-bottom: 1rem;
+        }
+
+        .job-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: var(--gray-dark);
+        }
+
+        .job-price {
+            font-weight: bold;
+            color: var(--success-green);
+            font-size: 1.1rem;
+        }
+
+        /* Earnings Chart */
+        .earnings-chart {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 1rem;
+        }
+
+        .chart-placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--gray-light), var(--gray-medium));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-dark);
+            font-size: 1.1rem;
+        }
+
+        /* Schedule Calendar */
+        .schedule-section {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .calendar-day.header {
+            background: var(--gray-light);
+            color: var(--gray-dark);
+            font-size: 0.8rem;
+            cursor: default;
+        }
+
+        .calendar-day.available {
+            background: var(--gray-light);
+            color: var(--dark-blue);
+        }
+
+        .calendar-day.available:hover {
+            background: var(--primary-yellow);
+            color: var(--dark-blue);
+            transform: scale(1.1);
+        }
+
+        .calendar-day.booked {
+            background: var(--gradient-success);
+            color: var(--white);
+        }
+
+        .calendar-day.today {
+            background: var(--gradient-primary);
+            color: var(--white);
+            box-shadow: 0 4px 15px rgba(30, 58, 138, 0.3);
+        }
+
+        .calendar-day.has-jobs::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--danger-red);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-280px);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .recent-jobs {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid,
+            .actions-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-content {
+                padding: 1rem;
+            }
+
+            .header {
+                padding: 1rem;
+            }
+
+            .calendar-grid {
+                gap: 0.25rem;
+            }
+
+            .calendar-day {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Floating Elements */
+        .floating-help {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(255, 210, 0, 0.3);
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            animation: floatBounce 3s ease-in-out infinite;
+        }
+
+        .floating-help:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 35px rgba(255, 210, 0, 0.5);
+        }
+
+        .floating-help i {
+            font-size: 1.5rem;
+            color: var(--dark-blue);
+        }
+
+        @keyframes floatBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--gray-light);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient-primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--electric-blue);
+        }
+
+        /* Animations */
+        .animate-slide-in {
+            animation: slideIn 0.8s ease forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 1s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Notification Toast */
+        .toast {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: var(--white);
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 10000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            border-left: 4px solid var(--success-green);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success { border-left-color: var(--success-green); }
+        .toast.warning { border-left-color: var(--warning-orange); }
+        .toast.error { border-left-color: var(--danger-red); }
+        .toast.info { border-left-color: var(--info-cyan); }
+
+        /* Dark Mode Support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --white: #1E293B;
+                --gray-light: #334155;
+                --gray-medium: #475569;
+                --dark-blue: #F1F5F9;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader-content">
+            <div class="loader-bolt">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <h2>VoltGo Provider</h2>
+            <p>Loading your dashboard...</p>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-bolt"></i>
+                VoltGo Pro
+            </div>
+        </div>
+
+        <div class="provider-info">
+            <div class="provider-avatar">
+                <i class="fas fa-user-hard-hat"></i>
+            </div>
+            <div class="provider-name">Mike Johnson</div>
+            <div class="provider-status">
+                <span class="status-dot"></span>
+                Online & Available
+            </div>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="#" class="nav-link active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link" data-section="jobs">
+                    <i class="fas fa-briefcase"></i>
+                    Active Jobs
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link" data-section="requests">
+                    <i class="fas fa-bell"></i>
+                    New Requests
+                    <span style="background: var(--danger-red); color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; margin-left: auto;">5</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link" data-section="schedule">
+                    <i class="fas fa-calendar-alt"></i>
+                    Schedule
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link" data-section="earnings">
+                    <i class="fas fa-chart-line"></i>
+                    Earnings
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link" data-section="customers">
+                    <i class="fas fa-users"></i>
+                    Customers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link" data-section="profile">
+                    <i class="fas fa-user-cog"></i>
+                    Profile
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link" data-section="settings">
+                    <i class="fas fa-cog"></i>
+                    Settings
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="toggle-sidebar" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title">Dashboard</h1>
+            </div>
+            <div class="header-right">
+                <button class="notification-btn" onclick="showNotifications()">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">5</span>
+                </button>
+                <button class="notification-btn" onclick="showMessages()">
+                    <i class="fas fa-comment"></i>
+                    <span class="notification-badge">2</span>
+                </button>
+                <button class="notification-btn" onclick="showProfile()">
+                    <i class="fas fa-user-circle"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <!-- Stats Grid -->
+            <div class="stats-grid animate-slide-in">
+                <div class="stat-card earnings">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" data-count="2850">$0</div>
+                    <div class="stat-label">Monthly Earnings</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        +12% from last month
+                    </div>
+                </div>
+
+                <div class="stat-card jobs">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <i class="fas fa-briefcase"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" data-count="47">0</div>
+                    <div class="stat-label">Jobs Completed</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        +8 this month
+                    </div>
+                </div>
+
+                <div class="stat-card rating">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">4.9</div>
+                    <div class="stat-label">Average Rating</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        98% positive reviews
+                    </div>
+                </div>
+
+                <div class="stat-card hours">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" data-count="156">0</div>
+                    <div class="stat-label">Hours This Month</div>
+                    <div class="stat-change negative">
+                        <i class="fas fa-arrow-down"></i>
+                        -5% from last month
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions animate-slide-in">
+                <h2 class="section-title">
+                    <i class="fas fa-bolt"></i>
+                    Quick Actions
+                </h2>
+                <div class="actions-grid">
+                    <button class="action-btn" onclick="goOnlineOffline()">
+                        <i class="fas fa-power-off"></i>
+                        Go Offline
+                    </button>
+                    <button class="action-btn secondary" onclick="viewNewRequests()">
+                        <i class="fas fa-bell"></i>
+                        View Requests (5)
+                    </button>
+                    <button class="action-btn success" onclick="markJobComplete()">
+                        <i class="fas fa-check-circle"></i>
+                        Complete Job
+                    </button>
+                    <button class="action-btn warning" onclick="emergencyMode()">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Emergency Mode
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Jobs & Earnings Chart -->
+            <div class="recent-jobs animate-slide-in">
+                <div class="jobs-list">
+                    <h2 class="section-title">
+                        <i class="fas fa-list"></i>
+                        Recent Jobs
+                    </h2>
+
+                    <div class="job-card urgent">
+                        <div class="job-header">
+                            <div class="job-title">Emergency - Power Outage</div>
+                            <div class="job-status urgent">URGENT</div>
+                        </div>
+                        <div class="job-details">
+                            <i class="fas fa-map-marker-alt"></i> 123 Oak Street, Downtown
+                            <br><i class="fas fa-user"></i> Sarah Wilson
+                        </div>
+                        <div class="job-meta">
+                            <span><i class="fas fa-clock"></i> 2 hours ago</span>
+                            <span class="job-price">$180</span>
+                        </div>
+                    </div>
+
+                    <div class="job-card">
+                        <div class="job-header">
+                            <div class="job-title">Outlet Installation</div>
+                            <div class="job-status pending">ACCEPTED</div>
+                        </div>
+                        <div class="job-details">
+                            <i class="fas fa-map-marker-alt"></i> 456 Pine Avenue, Suburbs
+                            <br><i class="fas fa-user"></i> Michael Chen
+                        </div>
+                        <div class="job-meta">
+                            <span><i class="fas fa-calendar"></i> Today, 3:00 PM</span>
+                            <span class="job-price">$120</span>
+                        </div>
+                    </div>
+
+                    <div class="job-card completed">
+                        <div class="job-header">
+                            <div class="job-title">Ceiling Fan Installation</div>
+                            <div class="job-status completed">COMPLETED</div>
+                        </div>
+                        <div class="job-details">
+                            <i class="fas fa-map-marker-alt"></i> 789 Maple Drive, Uptown
+                            <br><i class="fas fa-user"></i> Jennifer Davis
+                        </div>
+                        <div class="job-meta">
+                            <span><i class="fas fa-check"></i> Completed 1 hour ago</span>
+                            <span class="job-price">$95</span>
+                        </div>
+                    </div>
+
+                    <div class="job-card">
+                        <div class="job-header">
+                            <div class="job-title">Circuit Breaker Repair</div>
+                            <div class="job-status pending">SCHEDULED</div>
+                        </div>
+                        <div class="job-details">
+                            <i class="fas fa-map-marker-alt"></i> 321 Elm Street, Eastside
+                            <br><i class="fas fa-user"></i> Robert Kim
+                        </div>
+                        <div class="job-meta">
+                            <span><i class="fas fa-calendar"></i> Tomorrow, 10:00 AM</span>
+                            <span class="job-price">$200</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="earnings-chart">
+                    <h2 class="section-title">
+                        <i class="fas fa-chart-area"></i>
+                        Weekly Earnings
+                    </h2>
+                    <div class="chart-container">
+                        <canvas id="earningsChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule Calendar -->
+            <div class="schedule-section animate-slide-in">
+                <h2 class="section-title">
+                    <i class="fas fa-calendar-check"></i>
+                    This Week's Schedule
+                </h2>
+                <div class="calendar-grid">
+                    <div class="calendar-day header">Sun</div>
+                    <div class="calendar-day header">Mon</div>
+                    <div class="calendar-day header">Tue</div>
+                    <div class="calendar-day header">Wed</div>
+                    <div class="calendar-day header">Thu</div>
+                    <div class="calendar-day header">Fri</div>
+                    <div class="calendar-day header">Sat</div>
+                    
+                    <div class="calendar-day available">15</div>
+                    <div class="calendar-day booked has-jobs">16</div>
+                    <div class="calendar-day today has-jobs">17</div>
+                    <div class="calendar-day booked has-jobs">18</div>
+                    <div class="calendar-day available">19</div>
+                    <div class="calendar-day booked has-jobs">20</div>
+                    <div class="calendar-day available">21</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Floating Help Button -->
+    <div class="floating-help" onclick="showHelp()">
+        <i class="fas fa-question"></i>
+    </div>
+
+    <script>
+        // Loading screen
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+            }, 1500);
+        });
+
+        // Sidebar toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+
+        // Mobile responsiveness
+        function checkMobileView() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            if (window.innerWidth <= 1024) {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+            } else {
+                sidebar.classList.remove('collapsed');
+                mainContent.classList.remove('expanded');
+            }
+        }
+
+        window.addEventListener('resize', checkMobileView);
+        checkMobileView();
+
+        // Navigation
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all links
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                
+                // Add active class to clicked link
+                this.classList.add('active');
+                
+                // Update page title
+                const section = this.getAttribute('data-section');
+                document.querySelector('.page-title').textContent = this.textContent.trim();
+                
+                // Here you would typically load the content for the selected section
+                console.log('Loading section:', section);
+            });
+        });
+
+        // Counter animations
+        function animateCounter(element) {
+    const target = parseInt(
+        element.getAttribute('data-count') || element.textContent.replace(/[^\d]/g, '')
+    );
+    const duration = 2000;
+    const step = target / (duration / 16);
+    let current = 0;
+
+    const timer = setInterval(() => {
+        current += step;
+        if (current >= target) {
+            current = target;
+            clearInterval(timer);
+        }
+
+        if (element.textContent.includes('+')) {
+            element.textContent = '+' + Math.floor(current).toLocaleString();
+        } else {
+            element.textContent = Math.floor(current).toLocaleString();
+        }
+    }, 16); // 👈 you forgot to close this setInterval
+} // 👈 and this closes animateCounter
+
+            
+
+
+        // Initialize counter animations
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                document.querySelectorAll('.stat-value[data-count]').forEach(animateCounter);
+            }, 500);
+        });
+
+        // Earnings chart
+        function initChart() {
+            const canvas = document.getElementById('earningsChart');
+            const ctx = canvas.getContext('2d');
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Sample data
+            const data = [320, 450, 380, 520, 480, 390, 610];
+            const labels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const maxValue = Math.max(...data);
+            
+            // Chart dimensions
+            const padding = 40;
+            const chartWidth = canvas.width - 2 * padding;
+            const chartHeight = canvas.height - 2 * padding;
+            
+            // Draw gradient background
+            const gradient = ctx.createLinearGradient(0, padding, 0, canvas.height - padding);
+            gradient.addColorStop(0, 'rgba(16, 185, 129, 0.2)');
+            gradient.addColorStop(1, 'rgba(16, 185, 129, 0.05)');
+            
+            // Draw area chart
+            ctx.beginPath();
+            ctx.moveTo(padding, canvas.height - padding);
+            
+            data.forEach((value, index) => {
+                const x = padding + (index * chartWidth / (data.length - 1));
+                const y = padding + chartHeight - (value / maxValue * chartHeight);
+                ctx.lineTo(x, y);
+            });
+            
+            ctx.lineTo(canvas.width - padding, canvas.height - padding);
+            ctx.closePath();
+            ctx.fillStyle = gradient;
+            ctx.fill();
+            
+            // Draw line
+            ctx.beginPath();
+            data.forEach((value, index) => {
+                const x = padding + (index * chartWidth / (data.length - 1));
+                const y = padding + chartHeight - (value / maxValue * chartHeight);
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            
+            ctx.strokeStyle = '#10B981';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            // Draw points
+            data.forEach((value, index) => {
+                const x = padding + (index * chartWidth / (data.length - 1));
+                const y = padding + chartHeight - (value / maxValue * chartHeight);
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 6, 0, 2 * Math.PI);
+                ctx.fillStyle = '#10B981';
+                ctx.fill();
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            });
+            
+            // Draw labels
+            ctx.fillStyle = '#64748B';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            
+            labels.forEach((label, index) => {
+                const x = padding + (index * chartWidth / (labels.length - 1));
+                ctx.fillText(label, x, canvas.height - 10);
+            });
+            
+            // Draw values
+           data.forEach((value, index) => {
+    const x = padding + (index * chartWidth / (data.length - 1));
+    const y = padding + chartHeight - (value / maxValue * chartHeight) - 15;
+    ctx.fillText(value, x, y);
+});
+
+        }
+
+        // Initialize chart
+        setTimeout(initChart, 1000);
+
+        // Quick Actions
+        function goOnlineOffline() {
+            const button = event.target.closest('.action-btn');
+            const isOnline = button.textContent.includes('Offline');
+            
+            if (isOnline) {
+                button.innerHTML = '<i class="fas fa-power-off"></i>Go Online';
+                button.style.background = 'var(--gradient-danger)';
+                showToast('You are now OFFLINE', 'warning');
+                document.querySelector('.provider-status').innerHTML = '<span class="status-dot" style="background: #EF4444;"></span>Offline';
+            } else {
+                button.innerHTML = '<i class="fas fa-power-off"></i>Go Offline';
+                button.style.background = 'var(--gradient-primary)';
+                showToast('You are now ONLINE and available for jobs!', 'success');
+                document.querySelector('.provider-status').innerHTML = '<span class="status-dot"></span>Online & Available';
+            }
+        }
+
+        function viewNewRequests() {
+            showToast('Loading new job requests...', 'info');
+            // Simulate loading new requests
+            setTimeout(() => {
+                showToast('5 new job requests found!', 'success');
+            }, 1000);
+        }
+
+        function markJobComplete() {
+            showToast('Which job would you like to mark as complete?', 'info');
+        }
+
+        function emergencyMode() {
+            showToast('Emergency mode activated! You will receive priority emergency calls.', 'warning');
+        }
+
+        // Notification functions
+        function showNotifications() {
+            showToast('5 new notifications: 3 job requests, 2 messages', 'info');
+        }
+
+        function showMessages() {
+            showToast('2 new messages from customers', 'info');
+        }
+
+        function showProfile() {
+            showToast('Loading profile settings...', 'info');
+        }
+
+        function showHelp() {
+            showToast('Help center coming soon! Contact support at support@voltgo.com', 'info');
+        }
+
+        // Toast notification system
+        function showToast(message, type = 'info') {
+            // Remove existing toasts
+            document.querySelectorAll('.toast').forEach(toast => toast.remove());
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-${getToastIcon(type)}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Show toast
+            setTimeout(() => toast.classList.add('show'), 100);
+            
+            // Hide toast after 4 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function getToastIcon(type) {
+            const icons = {
+                success: 'check-circle',
+                warning: 'exclamation-triangle',
+                error: 'times-circle',
+                info: 'info-circle'
+            };
+            return icons[type] || 'info-circle';
+        }
+
+        // Job card interactions
+        document.querySelectorAll('.job-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const jobTitle = this.querySelector('.job-title').textContent;
+                showToast(`Opening details for: ${jobTitle}`, 'info');
+            });
+        });
+
+        // Calendar interactions
+        document.querySelectorAll('.calendar-day:not(.header)').forEach(day => {
+            day.addEventListener('click', function() {
+                if (this.classList.contains('available')) {
+                    showToast(`Day ${this.textContent} is available for booking`, 'info');
+                } else if (this.classList.contains('booked')) {
+                    showToast(`Day ${this.textContent} - View scheduled jobs`, 'info');
+                } else if (this.classList.contains('today')) {
+                    showToast(`Today's schedule - You have active jobs`, 'success');
+                }
+            });
+        });
+
+        // Real-time updates simulation
+        function simulateRealTimeUpdates() {
+            // Simulate new job request
+            setTimeout(() => {
+                const badge = document.querySelector('.notification-badge');
+                const currentCount = parseInt(badge.textContent);
+                badge.textContent = currentCount + 1;
+                badge.style.animation = 'badgePulse 0.5s ease';
+                showToast('New job request received!', 'success');
+            }, 10000);
+
+            // Simulate earnings update
+           setTimeout(() => {
+    const earningsValue = document.querySelector('.earnings .stat-value');
+    const currentEarnings = parseInt(earningsValue.textContent.replace(/[^\d]/g, ''));
+    earningsValue.textContent = '+' + (currentEarnings + 95).toLocaleString();
+    showToast('Job completed! +$95 added to your earnings.', 'success');
+}, 15000);
+
+        }
+
+        // Start real-time updates
+        window.addEventListener('load', function() {
+            setTimeout(simulateRealTimeUpdates, 5000);
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case '1':
+                        e.preventDefault();
+                        document.querySelector('[data-section="dashboard"]').click();
+                        break;
+                    case '2':
+                        e.preventDefault();
+                        document.querySelector('[data-section="jobs"]').click();
+                        break;
+                    case '3':
+                        e.preventDefault();
+                        document.querySelector('[data-section="requests"]').click();
+                        break;
+                }
+            }
+        });
+
+        // Responsive sidebar for mobile
+        document.addEventListener('click', function(e) {
+            const sidebar = document.getElementById('sidebar');
+            const toggleBtn = document.querySelector('.toggle-sidebar');
+            
+            if (window.innerWidth <= 1024 && 
+                !sidebar.contains(e.target) && 
+                !toggleBtn.contains(e.target) &&
+                !sidebar.classList.contains('collapsed')) {
+                toggleSidebar();
+            }
+        });
+
+        // Performance monitoring
+        function trackPerformance() {
+            const loadTime = window.performance.timing.loadEventEnd - window.performance.timing.navigationStart;
+            console.log('Dashboard loaded in:', loadTime + 'ms');
+        }
+
+        window.addEventListener('load', trackPerformance);
+
+        // Add some electric spark effects for visual appeal
+        function createElectricSpark() {
+            const spark = document.createElement('div');
+            spark.style.cssText = `
+                position: fixed;
+                width: 3px;
+                height: 3px;
+                background: var(--primary-yellow);
+                border-radius: 50%;
+                pointer-events: none;
+                z-index: 9998;
+                box-shadow: 0 0 8px var(--primary-yellow);
+            `;
+            
+            spark.style.left = Math.random() * window.innerWidth + 'px';
+            spark.style.top = Math.random() * window.innerHeight + 'px';
+            
+            document.body.appendChild(spark);
+            
+            spark.animate([
+                { transform: 'scale(0)', opacity: 1 },
+                { transform: 'scale(1)', opacity: 1 },
+                { transform: 'scale(0)', opacity: 0 }
+            ], {
+                duration: 1500,
+                easing: 'ease-out'
+            }).onfinish = () => spark.remove();
+        }
+
+        // Create occasional electric effects
+        setInterval(createElectricSpark, 4000);
+    </script>
+</body>
+</html>
